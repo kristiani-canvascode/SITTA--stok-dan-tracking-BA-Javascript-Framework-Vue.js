@@ -1,0 +1,57 @@
+<div id="tpl-tracking">
+    <div class="card" style="border-left-color: #fd7e14;">
+        <h3>Pencarian Tracking DO</h3>
+        <input type="text" v-model="searchQuery" @keyup.enter="searchDO" @keyup.esc="resetSearch" placeholder="Cari No DO / NIM... (Tekan Enter)">
+        <button @click="searchDO">Cari</button>
+        <button @click="resetSearch" class="btn-danger">Reset (Esc)</button>
+    </div>
+
+    <div v-if="searchResult" class="card" style="background: #eef9ff;">
+        <h3>Status DO: {{ searchResult.noDO }}</h3>
+        <p><strong>NIM / Nama:</strong> {{ searchResult.data.nim }} - {{ searchResult.data.nama }}</p>
+        <p><strong>Status:</strong> <span class="status-badge badge-aman">{{ searchResult.data.status }}</span></p>
+        
+        <h4>Riwayat Perjalanan:</h4>
+        <ul style="list-style: none; padding: 0;">
+            <li v-for="(jalan, idx) in searchResult.data.perjalanan" :key="idx" style="border-bottom: 1px dashed #ccc; padding: 5px 0;">
+                <strong>{{ jalan.waktu }}</strong><br>{{ jalan.keterangan }}
+            </li>
+        </ul>
+        <div style="margin-top: 15px;">
+            <input type="text" v-model="newProgress" placeholder="Keterangan progress..." @keyup.enter="addProgress">
+            <button @click="addProgress">Update Progress</button>
+        </div>
+    </div>
+    <div v-else-if="hasSearched" class="card">
+        <p style="color:red;">Data tidak ditemukan.</p>
+    </div>
+
+    <div class="card" style="border-left-color: #28a745;">
+        <h3>Buat Delivery Order (DO) Baru</h3>
+        <p style="font-size: 12px;">Tekan <b>Enter</b> di form mana saja untuk menyimpan.</p>
+        
+        <label>No DO (Auto): <input type="text" v-model="formData.noDO" disabled style="background:#eee;"></label><br>
+        <input type="text" v-model="formData.nim" placeholder="NIM" @keyup.enter="saveDO">
+        <input type="text" v-model="formData.nama" placeholder="Nama Mahasiswa" @keyup.enter="saveDO">
+        
+        <select v-model="formData.ekspedisi" @keyup.enter="saveDO">
+            <option value="" disabled>Pilih Ekspedisi</option>
+            <option v-for="eks in pengirimanList" :value="eks.kode">{{ eks.nama }}</option>
+        </select>
+
+        <select v-model="formData.paket" @keyup.enter="saveDO">
+            <option value="" disabled>Pilih Paket Bahan Ajar</option>
+            <option v-for="pkt in paketList" :value="pkt.kode">{{ pkt.kode }} - {{ pkt.nama }}</option>
+        </select>
+
+        <div v-show="formData.paket" style="padding: 10px; background: #f9f9f9; border: 1px solid #ddd; margin: 5px 0;">
+            <strong>Isi Paket Terpilih: </strong> 
+            <span v-for="(isi, i) in detailPaket" :key="i">{{ isi }}{{ i < detailPaket.length - 1 ? ', ' : '' }}</span>
+        </div>
+
+        <input type="date" v-model="formData.tanggalKirim" @keyup.enter="saveDO"><br>
+        <label>Total Harga: <input type="text" :value="formData.total | formatRupiah" disabled style="background:#eee;"></label><br>
+        
+        <button @click="saveDO">Simpan DO Baru (Enter)</button>
+    </div>
+</div>

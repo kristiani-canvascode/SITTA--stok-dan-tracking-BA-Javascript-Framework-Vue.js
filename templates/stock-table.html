@@ -1,0 +1,79 @@
+<div id="tpl-stock">
+    <div class="card">
+        <h3>Filter & Urutkan Stok</h3>
+        <select v-model="filters.upbjj">
+            <option value="">-- Semua UT-Daerah --</option>
+            <option v-for="upbjj in masterData.upbjjList" :value="upbjj" v-text="upbjj"></option>
+        </select>
+        <select v-model="filters.kategori" v-show="filters.upbjj !== ''">
+            <option value="">-- Semua Kategori --</option>
+            <option v-for="kat in masterData.kategoriList" :value="kat">{{ kat }}</option>
+        </select>
+        <label><input type="checkbox" v-model="filters.reorderOnly"> Stok Kritis (Safety / Kosong)</label>
+        <button @click="resetFilters" style="margin-left: 10px;">Reset</button>
+    </div>
+
+    <div class="card" style="border-left-color: #17a2b8;">
+        <h3>{{ isEditing ? 'Edit Data' : 'Tambah Data Baru' }}</h3>
+        <p style="font-size: 12px;">Isi form. Tekan <b>Enter</b> untuk simpan, <b>Esc</b> untuk batal.</p>
+        
+        <input type="text" v-model="formData.kode" placeholder="Kode MK" :disabled="isEditing" @keyup.enter="saveData" @keyup.esc="resetForm">
+        <input type="text" v-model="formData.judul" placeholder="Judul MK" @keyup.enter="saveData" @keyup.esc="resetForm">
+        <select v-model="formData.kategori" @keyup.enter="saveData">
+            <option value="" disabled>Kategori</option>
+            <option v-for="kat in masterData.kategoriList" :value="kat">{{ kat }}</option>
+        </select>
+        <select v-model="formData.upbjj" @keyup.enter="saveData">
+            <option value="" disabled>UPBJJ</option>
+            <option v-for="upbjj in masterData.upbjjList" :value="upbjj">{{ upbjj }}</option>
+        </select>
+        <input type="text" v-model="formData.lokasiRak" placeholder="Lokasi Rak" @keyup.enter="saveData" @keyup.esc="resetForm">
+        <input type="number" v-model.number="formData.harga" placeholder="Harga" @keyup.enter="saveData" @keyup.esc="resetForm">
+        <input type="number" v-model.number="formData.qty" placeholder="Jumlah Stok" @keyup.enter="saveData" @keyup.esc="resetForm">
+        <input type="number" v-model.number="formData.safety" placeholder="Safety Stock" @keyup.enter="saveData" @keyup.esc="resetForm">
+        
+        <button @click="saveData">{{ isEditing ? 'Update (Enter)' : 'Simpan (Enter)' }}</button>
+        <button v-if="isEditing" @click="resetForm" class="btn-danger">Batal (Esc)</button>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th @click="toggleSort('judul')">Kode & Nama MK ↕</th>
+                    <th>Kategori</th>
+                    <th>UT-Daerah</th>
+                    <th>Lokasi Rak</th>
+                    <th @click="toggleSort('harga')">Harga ↕</th>
+                    <th @click="toggleSort('qty')">Stok ↕</th>
+                    <th>Safety</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="item in processedStock" :key="item.kode">
+                    <td><strong>{{ item.kode }}</strong><br>{{ item.judul }}</td>
+                    <td v-text="item.kategori"></td>
+                    <td v-text="item.upbjj"></td>
+                    <td v-text="item.lokasiRak"></td>
+                    <td>{{ item.harga | formatRupiah }}</td>
+                    <td>{{ item.qty | formatSatuan }}</td>
+                    <td>{{ item.safety | formatSatuan }}</td>
+                    <td>
+                        <div class="tooltip-container">
+                            <span :class="['status-badge', getStatusClass(item.qty, item.safety)]">
+                                {{ getStatusText(item.qty, item.safety) }}
+                            </span>
+                            <div class="tooltip-box" v-if="item.catatanHTML" v-html="item.catatanHTML"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <button @click="editData(item)">Edit</button>
+                        <button @click="deleteData(item.kode)" class="btn-danger">Hapus</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
